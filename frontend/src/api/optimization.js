@@ -8,7 +8,7 @@ export async function fetchOptimizationReport(useLlm = false, uploadId = null) {
 }
 
 export async function runOptimizationAnalysis(payload = {}) {
-  const response = await apiClient.post('/optimization/analyze', payload)
+  const response = await apiClient.post('/optimization/analyze', payload, { timeout: 60000 })
   return response.data
 }
 

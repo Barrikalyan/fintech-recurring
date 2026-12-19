@@ -9,6 +9,6 @@ export async function fetchUpcomingPredictions(params = {}) {
 }
 
 export async function generatePredictions(payload = {}) {
-  const response = await apiClient.post('/predictions/generate', payload)
+  const response = await apiClient.post('/predictions/generate', payload, { timeout: 60000 })
   return response.data
 }

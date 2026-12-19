@@ -100,6 +100,14 @@ export function extractApiError(error, fallbackMessage = 'An unexpected error oc
   }
 
   if (!error.response) {
+    if (error.code === 'ECONNABORTED') {
+      return {
+        kind: 'timeout',
+        status: null,
+        code: 'TIMEOUT',
+        message: 'Request timed out while waiting for the backend or Gemini AI agent. Please click Retry.',
+      }
+    }
     return {
       kind: 'network',
       status: null,
