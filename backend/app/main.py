@@ -4,7 +4,9 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.routes.auth import router as auth_router
+from app.api.routes.notifications import router as notifications_router
 from app.api.routes.optimization import router as optimization_router
+from app.api.routes.predictions import router as predictions_router
 from app.api.routes.subscriptions import router as subscriptions_router
 from app.api.routes.transactions import router as transactions_router
 from app.config import Settings, settings
@@ -36,6 +38,8 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     application.include_router(auth_router)
     application.include_router(transactions_router)
     application.include_router(subscriptions_router)
+    application.include_router(predictions_router)
+    application.include_router(notifications_router)
     application.include_router(optimization_router)
 
     @application.get("/health", tags=["health"])

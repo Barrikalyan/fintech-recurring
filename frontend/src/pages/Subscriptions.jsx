@@ -182,8 +182,12 @@ export default function Subscriptions() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Confirmed Recurring"
-          value={(counts.confirmed_recurring ?? 0).toLocaleString('en-IN')}
-          subtitle={`${counts.possible_recurring ?? 0} possible (2 charges)`}
+          value={(
+            counts.confirmed_recurring_count ??
+            counts.confirmed_recurring ??
+            0
+          ).toLocaleString('en-IN')}
+          subtitle={`${counts.possible_recurring_count ?? counts.possible_recurring ?? 0} possible (2 charges)`}
           icon={CheckCircle2}
           tone="emerald"
         />
@@ -204,7 +208,11 @@ export default function Subscriptions() {
         <StatCard
           title="Actual Historical Recurring"
           value={formatMoney(actuals.actual_recurring_spend ?? 0)}
-          subtitle={`${counts.total_merchant_groups ?? 0} merchant groups analyzed`}
+          subtitle={`${
+            counts.total_merchant_groups ??
+            totalCandidates ??
+            ((counts.total_detected_recurring ?? 0) + (counts.excluded_non_recurring_count ?? 0))
+          } merchant groups analyzed`}
           icon={TrendingUp}
           tone="rose"
         />

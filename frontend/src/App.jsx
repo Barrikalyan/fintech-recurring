@@ -7,10 +7,12 @@ import Alerts from './pages/Alerts'
 import CostOptimization from './pages/CostOptimization'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
+import Notifications from './pages/Notifications'
 import Register from './pages/Register'
 import Settings from './pages/Settings'
 import Subscriptions from './pages/Subscriptions'
 import Transactions from './pages/Transactions'
+import UpcomingPayments from './pages/UpcomingPayments'
 import UploadStatement from './pages/UploadStatement'
 
 export default function App() {
@@ -45,7 +47,9 @@ export default function App() {
             <Route path="transactions" element={<Transactions />} />
             <Route path="upload" element={<UploadStatement />} />
             <Route path="subscriptions" element={<Subscriptions />} />
+            <Route path="upcoming" element={<UpcomingPayments />} />
             <Route path="optimization" element={<CostOptimization />} />
+            <Route path="notifications" element={<Notifications />} />
             <Route path="alerts" element={<Alerts />} />
             <Route path="settings" element={<Settings />} />
           </Route>

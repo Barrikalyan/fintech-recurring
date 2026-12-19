@@ -11,7 +11,9 @@ const ROUTE_TITLES = {
   '/transactions': 'Transactions',
   '/upload': 'Upload Bank Statement',
   '/subscriptions': 'Recurring Subscriptions',
+  '/upcoming': 'Upcoming Subscriptions',
   '/optimization': 'Cost Optimization (AI Agent 3)',
+  '/notifications': 'Notification Center',
   '/alerts': 'Payment Alerts & Predictions',
   '/settings': 'Account Settings',
 }

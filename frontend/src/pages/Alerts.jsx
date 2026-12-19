@@ -201,8 +201,13 @@ export default function Alerts() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs font-medium text-slate-700 tabular-nums">
-                    {formatMoney(item.amount_analysis.previous_amount ?? item.amount_analysis.first_amount)} &rarr;{' '}
-                    {formatMoney(item.amount_analysis.latest_amount)}
+                    {formatMoney(
+                      item.amount_analysis.previous_amount &&
+                        item.amount_analysis.previous_amount !== item.amount_analysis.latest_amount
+                        ? item.amount_analysis.previous_amount
+                        : item.amount_analysis.first_amount
+                    )}{' '}
+                    &rarr; {formatMoney(item.amount_analysis.latest_amount)}
                   </p>
                   <p className="mt-1.5 text-xs text-slate-600">{item.amount_analysis.explanation}</p>
                 </div>

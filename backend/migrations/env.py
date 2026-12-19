@@ -13,6 +13,8 @@ from app.config import normalize_neon_url, settings  # noqa: E402
 from app.models import (  # noqa: E402, F401
     AuditLog,
     Base,
+    NotificationLog,
+    NotificationPreference,
     OptimizationSettings,
     RefreshToken,
     SubscriptionPreference,

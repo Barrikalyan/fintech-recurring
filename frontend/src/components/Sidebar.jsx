@@ -1,7 +1,9 @@
 import { NavLink } from 'react-router-dom'
 import {
   ArrowLeftRight,
+  Bell,
   BellRing,
+  CalendarClock,
   LayoutDashboard,
   LogOut,
   PiggyBank,
@@ -17,7 +19,9 @@ const NAV_ITEMS = [
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
   { to: '/upload', label: 'Upload Statements', icon: UploadCloud },
   { to: '/subscriptions', label: 'Subscriptions', icon: Repeat },
+  { to: '/upcoming', label: 'Upcoming Payments', icon: CalendarClock },
   { to: '/optimization', label: 'Cost Optimization', icon: PiggyBank },
+  { to: '/notifications', label: 'Notification Center', icon: Bell },
   { to: '/alerts', label: 'Payment Alerts', icon: BellRing },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]

@@ -20,6 +20,8 @@ def test_model_imports_registered_on_base() -> None:
         "audit_logs",
         "optimization_settings",
         "subscription_preferences",
+        "notification_preferences",
+        "notification_logs",
     }
 
 

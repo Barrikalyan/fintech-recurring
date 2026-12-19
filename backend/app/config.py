@@ -100,6 +100,19 @@ class Settings(BaseSettings):
     max_upload_rows: int = Field(default=20000, ge=1, le=100000, alias="MAX_UPLOAD_ROWS")
     upload_dir: str = Field(default="uploads", alias="UPLOAD_DIR")
 
+    # Optional SMTP & Twilio Notification settings (in-app alerts always enabled)
+    smtp_host: str = Field(default="smtp.gmail.com", alias="SMTP_HOST")
+    smtp_port: int = Field(default=587, alias="SMTP_PORT")
+    smtp_username: str = Field(default="", alias="SMTP_USERNAME")
+    smtp_password: str = Field(default="", alias="SMTP_PASSWORD")
+    smtp_from_email: str = Field(default="", alias="SMTP_FROM_EMAIL")
+    smtp_use_tls: bool = Field(default=True, alias="SMTP_USE_TLS")
+
+    twilio_account_sid: str = Field(default="", alias="TWILIO_ACCOUNT_SID")
+    twilio_auth_token: str = Field(default="", alias="TWILIO_AUTH_TOKEN")
+    twilio_phone_number: str = Field(default="", alias="TWILIO_PHONE_NUMBER")
+    twilio_whatsapp_number: str = Field(default="", alias="TWILIO_WHATSAPP_NUMBER")
+
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
@@ -144,6 +157,26 @@ class Settings(BaseSettings):
             raise RuntimeError("DATABASE_URL_TEST is not configured.")
         return normalize_neon_url(self.database_url_test)
 
+    @property
+    def has_smtp_configured(self) -> bool:
+        return bool(self.smtp_host.strip() and self.smtp_username.strip() and self.smtp_password.strip())
+
+    @property
+    def has_twilio_sms_configured(self) -> bool:
+        return bool(
+            self.twilio_account_sid.strip()
+            and self.twilio_auth_token.strip()
+            and self.twilio_phone_number.strip()
+        )
+
+    @property
+    def has_twilio_whatsapp_configured(self) -> bool:
+        return bool(
+            self.twilio_account_sid.strip()
+            and self.twilio_auth_token.strip()
+            and self.twilio_whatsapp_number.strip()
+        )
+
     def __repr__(self) -> str:
         return (
             f"Settings(app_name={self.app_name!r}, env={self.env!r}, "
@@ -151,7 +184,8 @@ class Settings(BaseSettings):
             f"has_direct_url={bool(self.database_url_direct)}, "
             f"has_test_url={bool(self.database_url_test)}, "
             f"has_jwt_secret={bool(self.jwt_secret)}, "
-            f"has_gemini_api_key={bool(self.gemini_api_key)})"
+            f"has_gemini_api_key={bool(self.gemini_api_key)}, "
+            f"has_smtp={self.has_smtp_configured})"
         )
 
 
