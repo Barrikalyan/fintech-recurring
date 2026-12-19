@@ -284,6 +284,6 @@ def parse_and_clean_csv(
         "valid_rows": valid_rows,
         "errors": errors,
         "imported_count": len(valid_rows),
-        "rejected_count": len(errors),
+        "rejected_count": len(errors) - skipped_existing_count,
         "skipped_existing_count": skipped_existing_count,
     }

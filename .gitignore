@@ -1,0 +1,68 @@
+@'
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+build/
+
+# Logs and caches
+*.log
+.coverage
+'@ | Set-Content .gitignore
+
+
+venv/
+.venv/
+node_modules/
+.env
+__pycache__/
+.pytest_cache/
+
+@'
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+build/
+
+# Logs and caches
+*.log
+.coverage
+'@ | Set-Content .gitignore
+*.db
+
+@'
+
+# Virtual environments
+venv/
+.venv/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+'@ | Add-Content .gitignore

@@ -20,6 +20,19 @@ SAMPLE_CSV_PATH = Path(__file__).resolve().parent.parent.parent / "sample_data" 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
+def _delete_dataset(db: Session) -> dict[str, int]:
+    deleted_alerts = db.query(AlertRecord).delete()
+    deleted_runs = db.query(AnalysisRun).delete()
+    deleted_investigations = db.query(InvestigationRecord).delete()
+    deleted_transactions = db.query(TransactionRecord).delete()
+    return {
+        "deleted_transactions": deleted_transactions,
+        "deleted_alerts": deleted_alerts,
+        "deleted_runs": deleted_runs,
+        "deleted_investigations": deleted_investigations,
+    }
+
+
 @router.post("/upload", response_model=UploadResponse, status_code=status.HTTP_201_CREATED)
 async def upload_transactions_csv(
     file: UploadFile = File(...),
@@ -28,7 +41,7 @@ async def upload_transactions_csv(
     """
     Upload a CSV file containing recurring payment transactions.
     Validates schema, cleans merchant names, parses amounts & dates,
-    prevents duplicate transaction_id imports, and stores valid rows in SQLite.
+    replaces the stored dataset with valid rows, and stores them in SQLite.
     """
     if not file.filename:
         raise HTTPException(
@@ -48,10 +61,8 @@ async def upload_transactions_csv(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail="CSV file exceeds the 10 MB upload limit.",
         )
-    existing_ids = {row[0] for row in db.query(TransactionRecord.transaction_id).all()}
-
     try:
-        parsed = parse_and_clean_csv(file_bytes, existing_transaction_ids=existing_ids)
+        parsed = parse_and_clean_csv(file_bytes)
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -59,6 +70,9 @@ async def upload_transactions_csv(
         ) from exc
 
     batch_id = f"BATCH-{uuid.uuid4().hex[:8].upper()}"
+
+    if parsed["valid_rows"]:
+        _delete_dataset(db)
 
     for row in parsed["valid_rows"]:
         db.add(
@@ -88,8 +102,9 @@ async def upload_transactions_csv(
         "skipped_existing_count": parsed["skipped_existing_count"],
         "errors": parsed["errors"],
         "message": (
-            f"Imported {parsed['imported_count']} of {parsed['total_rows']} transaction(s). "
-            f"Rejected/skipped: {parsed['rejected_count']}."
+            f"Imported {parsed['imported_count']} of {parsed['total_rows']} transaction(s); "
+            f"skipped {parsed['skipped_existing_count']} existing and "
+            f"rejected {parsed['rejected_count']}."
         ),
     }
 
@@ -138,17 +153,11 @@ def list_transactions(
 @router.delete("")
 def clear_all_data(db: Session = Depends(get_db)):
     """Clear all stored transactions, alerts, and analysis history (demo reset)."""
-    deleted_tx = db.query(TransactionRecord).delete()
-    deleted_alerts = db.query(AlertRecord).delete()
-    deleted_runs = db.query(AnalysisRun).delete()
-    deleted_investigations = db.query(InvestigationRecord).delete()
+    deleted = _delete_dataset(db)
     db.commit()
     return {
         "message": "Cleared all transactions, alerts, analysis history, and investigations.",
-        "deleted_transactions": deleted_tx,
-        "deleted_alerts": deleted_alerts,
-        "deleted_runs": deleted_runs,
-        "deleted_investigations": deleted_investigations,
+        **deleted,
     }
 
 
