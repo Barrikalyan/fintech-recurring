@@ -1,0 +1,19 @@
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Uploaded statements (keep directory placeholder only)
+uploads/*
+!uploads/.gitkeep
+uploads/**/*.pdf
+uploads/**/*.csv
+uploads/**/*.xlsx
