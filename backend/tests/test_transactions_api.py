@@ -80,10 +80,10 @@ def test_upload_happy_path_duplicate_file_overlap_and_identical_rows(
     assert res2.json()["duplicate_file"] is True
     assert res2.json()["upload_id"] == body1["upload_id"]
 
-    # Overlapping different file: shares SAL-001 + NETFLIX + 1 new Spotify row
+    # Overlapping different file: shares SAL-001 (even with slightly varied narration) + NETFLIX + 1 new Spotify row
     csv_2 = (
         "transaction_date,transaction_description,transaction_amount,transaction_type,transaction_reference,currency\n"
-        "2026-12-01,SALARY CREDIT,85000.00,credit,SAL-001,INR\n"
+        "2026-12-01,NEFT SALARY PAYROLL CREDIT,85000.00,credit,SAL-001,INR\n"
         "2026-12-05,NETFLIX.COM*MUM,199.00,debit,,INR\n"
         "2026-12-07,ACH D- SPOTIFY INDIA-1234567,119.00,debit,ACH-01,INR\n"
     ).encode("utf-8")
@@ -97,6 +97,32 @@ def test_upload_happy_path_duplicate_file_overlap_and_identical_rows(
     body3 = res3.json()
     assert body3["imported_rows"] == 1
     assert body3["duplicate_rows"] == 2
+
+    # Combined chronological view (oldest -> newest) across both slips without duplicates
+    combined_asc = client.get("/transactions?sort_by=date&sort_order=asc", headers=headers)
+    assert combined_asc.status_code == 200
+    items_asc = combined_asc.json()["items"]
+    assert len(items_asc) == 5
+    dates_asc = [item["transaction_date"] for item in items_asc]
+    assert dates_asc == sorted(dates_asc)
+
+    # Single-slip view and per-slip summary vs combined summary
+    single_slip = client.get(f"/transactions?upload_id={body3['upload_id']}", headers=headers)
+    assert single_slip.status_code == 200
+    assert single_slip.json()["total"] == 1
+    assert single_slip.json()["items"][0]["merchant_name"] == "Spotify"
+
+    slip2_summary = client.get(f"/transactions/summary?upload_id={body3['upload_id']}", headers=headers)
+    assert slip2_summary.status_code == 200
+    assert slip2_summary.json()["total_transactions"] == 1
+    assert slip2_summary.json()["total_debit"] == "119.00"
+    assert slip2_summary.json()["total_credit"] == "0.00"
+
+    combined_summary = client.get("/transactions/summary", headers=headers)
+    assert combined_summary.status_code == 200
+    assert combined_summary.json()["total_transactions"] == 5
+    assert combined_summary.json()["total_debit"] == "878.00"  # 199 + 280 + 280 + 119 (no duplicate SAL/Netflix)
+    assert combined_summary.json()["total_credit"] == "85000.00"
 
     # Audit entries written
     consent_audits = db_session.scalars(

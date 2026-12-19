@@ -72,8 +72,10 @@ def list_user_transactions_paginated(
     merchant: str | None = None,
     q: str | None = None,
     upload_id: UUID | None = None,
+    sort_by: str = "date",
+    sort_order: str = "desc",
 ) -> tuple[list[Transaction], int]:
-    """Return paginated transactions for user_id sorted newest-first, plus total count."""
+    """Return paginated transactions for user_id with deterministic sorting, plus total count."""
     filters = [Transaction.user_id == user_id]
     if start_date is not None:
         filters.append(Transaction.transaction_date >= start_date)
@@ -89,11 +91,24 @@ def list_user_transactions_paginated(
         escaped = _escape_like(q.strip())
         filters.append(Transaction.description.ilike(f"%{escaped}%", escape="\\"))
 
+    if sort_by == "amount":
+        order_clauses = (
+            (Transaction.amount.asc(), Transaction.transaction_date.asc(), Transaction.id.asc())
+            if sort_order == "asc"
+            else (Transaction.amount.desc(), Transaction.transaction_date.desc(), Transaction.id.desc())
+        )
+    else:
+        order_clauses = (
+            (Transaction.transaction_date.asc(), Transaction.created_at.asc(), Transaction.id.asc())
+            if sort_order == "asc"
+            else (Transaction.transaction_date.desc(), Transaction.id.desc())
+        )
+
     total = int(db.scalar(select(func.count(Transaction.id)).where(*filters)) or 0)
     stmt = (
         select(Transaction)
         .where(*filters)
-        .order_by(Transaction.transaction_date.desc(), Transaction.id.desc())
+        .order_by(*order_clauses)
         .limit(limit)
         .offset(offset)
     )
@@ -107,6 +122,7 @@ def get_user_transaction_summary(
     *,
     start_date: date | None = None,
     end_date: date | None = None,
+    upload_id: UUID | None = None,
 ) -> dict[str, Any]:
     """Compute exact Decimal financial aggregates for user_id using SQL aggregation."""
     filters = [Transaction.user_id == user_id]
@@ -114,6 +130,8 @@ def get_user_transaction_summary(
         filters.append(Transaction.transaction_date >= start_date)
     if end_date is not None:
         filters.append(Transaction.transaction_date <= end_date)
+    if upload_id is not None:
+        filters.append(Transaction.upload_id == upload_id)
 
     debit_expr = func.coalesce(
         func.sum(case((Transaction.transaction_type == "DEBIT", Transaction.amount), else_=Decimal("0.00"))),

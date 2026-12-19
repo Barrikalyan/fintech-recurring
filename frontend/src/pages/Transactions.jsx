@@ -14,7 +14,12 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { extractApiError } from '../api/client'
-import { deleteTransactionById, fetchTransactions, formatMoney } from '../api/transactions'
+import {
+  deleteTransactionById,
+  fetchTransactions,
+  fetchUploads,
+  formatMoney,
+} from '../api/transactions'
 import ConfirmDialog from '../components/ConfirmDialog'
 import EmptyState from '../components/EmptyState'
 import { TableSkeleton } from '../components/SkeletonLoader'
@@ -23,22 +28,38 @@ export default function Transactions() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [transactions, setTransactions] = useState([])
+  const [uploads, setUploads] = useState([])
   const [total, setTotal] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
 
   const [search, setSearch] = useState(searchParams.get('q') || '')
   const [merchantFilter, setMerchantFilter] = useState(searchParams.get('merchant') || '')
+  const [uploadFilter, setUploadFilter] = useState(searchParams.get('upload_id') || '')
   const [txType, setTxType] = useState('ALL')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [sortBy, setSortBy] = useState('date')
-  const [sortDir, setSortDir] = useState('desc')
+  const [sortDir, setSortDir] = useState('asc')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(25)
   const [selectedTx, setSelectedTx] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [isDeleting, setIsDeleting] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    fetchUploads()
+      .then((rows) => {
+        if (active) setUploads(Array.isArray(rows) ? rows : [])
+      })
+      .catch(() => {
+        if (active) setUploads([])
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const loadTransactions = useCallback(async () => {
     setIsLoading(true)
@@ -52,6 +73,9 @@ export default function Transactions() {
         transaction_type: txType !== 'ALL' ? txType : undefined,
         merchant: merchantFilter.trim() || undefined,
         q: search.trim() || undefined,
+        upload_id: uploadFilter || undefined,
+        sort_by: sortBy,
+        sort_order: sortDir,
       })
       setTransactions(Array.isArray(data?.items) ? data.items : [])
       setTotal(Number(data?.total ?? 0))
@@ -63,44 +87,39 @@ export default function Transactions() {
     } finally {
       setIsLoading(false)
     }
-  }, [page, pageSize, startDate, endDate, txType, merchantFilter, search])
+  }, [page, pageSize, startDate, endDate, txType, merchantFilter, search, uploadFilter, sortBy, sortDir])
 
   useEffect(() => {
     loadTransactions()
   }, [loadTransactions])
 
-  const sortedRows = useMemo(() => {
-    const copy = [...transactions]
-    copy.sort((a, b) => {
-      if (sortBy === 'amount') {
-        const amtA = Number.parseFloat(String(a.amount || '0'))
-        const amtB = Number.parseFloat(String(b.amount || '0'))
-        return sortDir === 'asc' ? amtA - amtB : amtB - amtA
-      }
-      const cmp = String(a.transaction_date || '').localeCompare(String(b.transaction_date || ''))
-      return sortDir === 'asc' ? cmp : -cmp
-    })
-    return copy
-  }, [transactions, sortBy, sortDir])
+  const selectedUploadMeta = useMemo(
+    () => uploads.find((u) => u.id === uploadFilter) || null,
+    [uploads, uploadFilter]
+  )
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const safePage = Math.min(page, totalPages)
 
   const toggleSort = (field) => {
+    setPage(1)
     if (sortBy === field) {
       setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'))
     } else {
       setSortBy(field)
-      setSortDir('desc')
+      setSortDir(field === 'date' ? 'asc' : 'desc')
     }
   }
 
   const clearFilters = () => {
     setSearch('')
     setMerchantFilter('')
+    setUploadFilter('')
     setTxType('ALL')
     setStartDate('')
     setEndDate('')
+    setSortBy('date')
+    setSortDir('asc')
     setPage(1)
     setSearchParams({})
   }
@@ -124,6 +143,62 @@ export default function Transactions() {
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs sm:px-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Statement Slip Scope
+          </p>
+          <p className="text-xs text-slate-500">
+            {selectedUploadMeta
+              ? `Viewing single slip: ${selectedUploadMeta.original_filename || 'Statement'} (${selectedUploadMeta.imported_rows} imported, ${selectedUploadMeta.duplicate_rows} duplicate skipped)`
+              : 'Viewing all uploaded statement slips combined, deduplicated, and arranged chronologically.'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={uploadFilter}
+            onChange={(e) => {
+              const nextVal = e.target.value
+              setUploadFilter(nextVal)
+              setPage(1)
+              const nextParams = new URLSearchParams(searchParams)
+              if (nextVal) nextParams.set('upload_id', nextVal)
+              else nextParams.delete('upload_id')
+              setSearchParams(nextParams)
+            }}
+            aria-label="Filter by uploaded statement slip"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          >
+            <option value="">
+              All Slips Combined ({uploads.length} {uploads.length === 1 ? 'file' : 'files'})
+            </option>
+            {uploads.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.original_filename || 'Statement'} ({u.imported_rows} txns)
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={`${sortBy}:${sortDir}`}
+            onChange={(e) => {
+              const [nextBy, nextDir] = e.target.value.split(':')
+              setSortBy(nextBy)
+              setSortDir(nextDir)
+              setPage(1)
+            }}
+            aria-label="Sort transactions"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          >
+            <option value="date:asc">Chronological (Oldest → Newest)</option>
+            <option value="date:desc">Newest → Oldest</option>
+            <option value="amount:desc">Amount: High → Low</option>
+            <option value="amount:asc">Amount: Low → High</option>
+          </select>
+        </div>
+      </div>
+
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-3">
@@ -236,7 +311,7 @@ export default function Transactions() {
             <span>Try Again</span>
           </button>
         </div>
-      ) : sortedRows.length === 0 ? (
+      ) : transactions.length === 0 ? (
         <EmptyState
           icon={ReceiptText}
           title="No transactions found"
@@ -284,7 +359,7 @@ export default function Transactions() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {sortedRows.map((tx) => {
+                {transactions.map((tx) => {
                   const isCredit = tx.transaction_type === 'CREDIT'
                   return (
                     <tr

@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
+  Eye,
   FileSpreadsheet,
   Info,
   Trash2,
@@ -303,14 +304,24 @@ export default function UploadStatement() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/transactions')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1528] px-4 py-2 text-xs font-semibold text-white hover:bg-[#13223d]"
-            >
-              <span>View Transaction History</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate(`/transactions?upload_id=${encodeURIComponent(uploadResult.upload_id)}`)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>View This Slip</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/transactions')}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1528] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#13223d]"
+              >
+                <span>View Combined Ledger</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -396,14 +407,25 @@ export default function UploadStatement() {
                       {u.rejected_rows}
                     </td>
                     <td className="px-5 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(u)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                        aria-label={`Delete upload ${u.original_filename || u.id}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/transactions?upload_id=${encodeURIComponent(u.id)}`)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                          aria-label={`View transactions for ${u.original_filename || u.id}`}
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          <span>View</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(u)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          aria-label={`Delete upload ${u.original_filename || u.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

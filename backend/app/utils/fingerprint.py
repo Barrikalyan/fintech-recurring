@@ -42,11 +42,13 @@ def generate_transaction_fingerprint(
     """Compute a deterministic SHA-256 hex fingerprint for transaction deduplication.
 
     Format hashed:
-        user_id | transaction_date (ISO) | normalized description | amount (2dp) | transaction_type | discriminator
-
-    Discriminator rules:
-        - Uses `reference_id` (trimmed) if the statement provides a non-empty reference/UTR.
-        - Otherwise uses `occurrence_index` (1-based index of identical rows within one statement).
+        - When `reference_id` is provided:
+            user_id | transaction_date (ISO) | REF | reference_id (trimmed)
+          This guarantees that the same payment (same transaction/reference ID on the
+          same date) is treated as one transaction across different slips even if statement
+          descriptions vary slightly.
+        - Otherwise (no `reference_id`):
+            user_id | transaction_date (ISO) | normalized description | amount (2dp) | transaction_type | occurrence_index
 
     Known limitation:
         When statements do not provide `reference_id`, overlapping statement uploads can
@@ -62,22 +64,27 @@ def generate_transaction_fingerprint(
 
     cleaned_ref = reference_id.strip() if reference_id is not None else ""
     if cleaned_ref:
-        discriminator = cleaned_ref
+        payload = "|".join(
+            [
+                str(user_id),
+                transaction_date.isoformat(),
+                "REF",
+                cleaned_ref,
+            ]
+        )
     else:
         if occurrence_index < 1:
             raise ValueError("occurrence_index must be >= 1.")
-        discriminator = str(occurrence_index)
-
-    payload = "|".join(
-        [
-            str(user_id),
-            transaction_date.isoformat(),
-            norm_desc,
-            formatted_amount,
-            tx_type,
-            discriminator,
-        ]
-    )
+        payload = "|".join(
+            [
+                str(user_id),
+                transaction_date.isoformat(),
+                norm_desc,
+                formatted_amount,
+                tx_type,
+                str(occurrence_index),
+            ]
+        )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 

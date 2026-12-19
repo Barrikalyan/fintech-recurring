@@ -3,6 +3,7 @@ import hashlib
 import io
 from pathlib import Path
 import re
+from typing import Literal
 import uuid
 import zipfile
 
@@ -230,6 +231,8 @@ def list_transactions(
     merchant: str | None = Query(default=None),
     q: str | None = Query(default=None, max_length=200),
     upload_id: uuid.UUID | None = Query(default=None),
+    sort_by: Literal["date", "amount"] = Query(default="date"),
+    sort_order: Literal["asc", "desc"] = Query(default="desc"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> TransactionListResponse:
@@ -245,6 +248,8 @@ def list_transactions(
         merchant=merchant,
         q=q,
         upload_id=upload_id,
+        sort_by=sort_by,
+        sort_order=sort_order,
     )
     return TransactionListResponse(
         items=[TransactionRead.model_validate(tx) for tx in items],
@@ -258,6 +263,7 @@ def list_transactions(
 def transaction_summary(
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
+    upload_id: uuid.UUID | None = Query(default=None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> TransactionSummaryResponse:
@@ -267,6 +273,7 @@ def transaction_summary(
         current_user.id,
         start_date=start_date,
         end_date=end_date,
+        upload_id=upload_id,
     )
     return TransactionSummaryResponse(**summary)
 

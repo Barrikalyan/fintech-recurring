@@ -112,6 +112,11 @@
   - `ix_audit_logs_user_created` on `(user_id, created_at)`
   - `ix_audit_logs_action` on `(action)`
 
+### 6. `optimization_settings` & 7. `subscription_preferences` (Module 7)
+
+- **`optimization_settings`**: `id` (`UUID` PK), `user_id` (`UUID` UNIQUE FK `users.id ON DELETE CASCADE`), `target_monthly_budget` (`NUMERIC(15,2)` NULL, `CHECK >= 0`), `goal` (`VARCHAR(20)` `CHECK IN ('balanced','aggressive','conservative')`), `updated_at`.
+- **`subscription_preferences`**: `id` (`UUID` PK), `user_id` (`UUID` FK `users.id ON DELETE CASCADE`, indexed), `merchant` (`VARCHAR(255)`), `usage_level` (`VARCHAR(20)` `CHECK IN ('frequent','occasional','rarely','unused','unknown')`), `priority` (`VARCHAR(20)` NULL `CHECK IN ('essential','nice_to_have','low_priority')`), `keep` (`BOOLEAN` default `false`), `updated_at`; `UNIQUE (user_id, merchant)`.
+
 ---
 
 ## Relationships & Cascades
@@ -134,16 +139,20 @@
 ### Fingerprint Rule (`app/utils/fingerprint.py`)
 `fingerprint` is the lowercase SHA-256 hex digest of:
 
-```text
-user_id | transaction_date (ISO YYYY-MM-DD) | normalized_description | amount (2dp) | transaction_type | discriminator
-```
+- **When `reference_id` is present**:
+  ```text
+  user_id | transaction_date (ISO YYYY-MM-DD) | REF | reference_id (trimmed)
+  ```
+  Same user + same transaction ID (`reference_id`) + same date always deduplicates as one transaction across different statements even if narration formatting differs.
+- **When `reference_id` is absent**:
+  ```text
+  user_id | transaction_date (ISO YYYY-MM-DD) | normalized_description | amount (2dp) | transaction_type | occurrence_index
+  ```
 
 Where:
 - `normalized_description`: trimmed, internal whitespace collapsed to a single space, uppercased.
 - `amount`: `Decimal` quantized to 2 decimal places (e.g. `199.00`).
-- `discriminator`:
-  1. `reference_id` (trimmed) if the statement provides a bank reference/UTR;
-  2. Otherwise, `occurrence_index` (1-based index of identical `(date, normalized_description, amount, type)` rows within that single statement file, assigned via `assign_occurrence_indexes`).
+- `occurrence_index`: 1-based index of identical `(date, normalized_description, amount, type)` rows within that single statement file, assigned via `assign_occurrence_indexes`.
 
 **Behavior**:
 - Re-importing the exact same statement generates identical fingerprints and skips duplicates (`0` new rows).

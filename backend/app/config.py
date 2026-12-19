@@ -88,6 +88,13 @@ class Settings(BaseSettings):
     # Dev-only seed demo user password
     demo_user_password: str = Field(default="", alias="DEMO_USER_PASSWORD")
 
+    # Gemini AI Agent settings (optional; agent falls back deterministically if unset)
+    gemini_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("GEMINI_API_KEY", "GOOGLE_API_KEY", "API_KEY"),
+    )
+    gemini_model: str = Field(default="gemini-3.5-flash-lite", alias="GEMINI_MODEL")
+
     # Statement upload settings
     max_upload_mb: int = Field(default=5, ge=1, le=50, alias="MAX_UPLOAD_MB")
     max_upload_rows: int = Field(default=20000, ge=1, le=100000, alias="MAX_UPLOAD_ROWS")
@@ -143,7 +150,8 @@ class Settings(BaseSettings):
             f"has_database_url={bool(self.database_url)}, "
             f"has_direct_url={bool(self.database_url_direct)}, "
             f"has_test_url={bool(self.database_url_test)}, "
-            f"has_jwt_secret={bool(self.jwt_secret)})"
+            f"has_jwt_secret={bool(self.jwt_secret)}, "
+            f"has_gemini_api_key={bool(self.gemini_api_key)})"
         )
 
 

@@ -18,6 +18,8 @@ def test_model_imports_registered_on_base() -> None:
         "transactions",
         "refresh_tokens",
         "audit_logs",
+        "optimization_settings",
+        "subscription_preferences",
     }
 
 

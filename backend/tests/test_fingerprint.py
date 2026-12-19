@@ -110,7 +110,17 @@ def test_reference_id_overrides_occurrence_index() -> None:
         reference_id="UTR-1002",
         occurrence_index=1,
     )
+    fp_ref_1_diff_desc = generate_transaction_fingerprint(
+        user_id=user_id,
+        transaction_date=date(2026, 12, 1),
+        description="NEFT CR COMPANY PAYROLL",
+        amount=Decimal("85000.00"),
+        transaction_type="CREDIT",
+        reference_id="  UTR-1001 ",
+        occurrence_index=1,
+    )
     assert fp_ref_1 == fp_ref_1_dup_occ
+    assert fp_ref_1 == fp_ref_1_diff_desc
     assert fp_ref_1 != fp_ref_2
 
 

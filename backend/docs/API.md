@@ -60,7 +60,7 @@ All errors use:
 
 ### Fingerprint Deduplication & Delete Caveat
 
-- Each valid row's SHA-256 fingerprint hashes `user_id | date | normalized_description | amount_2dp | type | discriminator`, where `discriminator` is `reference_id` if present, else per-file `occurrence_index` (`1, 2, ...`).
+- When `reference_id` is present, the SHA-256 fingerprint hashes `user_id | date | REF | reference_id` so the same transaction ID on the same date is always deduplicated across different slips even if description text varies slightly. When `reference_id` is absent, it hashes `user_id | date | normalized_description | amount_2dp | type | occurrence_index` (`1, 2, ...`).
 - Re-uploading overlapping statements skips existing rows via `ON CONFLICT (user_id, fingerprint) DO NOTHING`.
 - **Important**: Hard-deleting a transaction via `DELETE /transactions/{id}` removes its fingerprint from `transactions`; re-uploading the same statement (or an overlapping statement with that row) can re-import a deleted transaction unless the entire upload is also replaced.
 
@@ -69,7 +69,7 @@ All errors use:
 ## Transaction & Upload Endpoints
 
 ### `GET /transactions`
-Query params: `limit` (default `50`, max `200`), `offset` (`0`), `start_date`, `end_date`, `transaction_type` (`DEBIT`|`CREDIT`), `merchant` (exact normalized name), `q` (case-insensitive description search, LIKE wildcards escaped), `upload_id`. Sorted by `transaction_date DESC, id DESC`.
+Query params: `limit` (default `50`, max `200`), `offset` (`0`), `start_date`, `end_date`, `transaction_type` (`DEBIT`|`CREDIT`), `merchant` (exact normalized name), `q` (case-insensitive description search, LIKE wildcards escaped), `upload_id` (filter to one slip or omit for all slips combined), `sort_by` (`date`|`amount`, default `date`), `sort_order` (`asc`|`desc`, default `desc`).
 
 ```json
 {
@@ -92,7 +92,7 @@ Query params: `limit` (default `50`, max `200`), `offset` (`0`), `start_date`, `
 ```
 
 ### `GET /transactions/summary`
-Optional query params: `start_date`, `end_date`. Exact SQL `Decimal` aggregates serialized as strings:
+Optional query params: `start_date`, `end_date`, `upload_id` (filter totals and charts to a single statement slip or omit for deduplicated combined totals). Exact SQL `Decimal` aggregates serialized as strings:
 
 ```json
 {
@@ -133,3 +133,10 @@ Optional query params: `start_date`, `end_date`. Exact SQL `Decimal` aggregates 
 
 - Import `normalize_merchant` from `app.utils.merchant` (`normalize_merchant(description: str) -> str | None`) when normalizing or matching merchant labels in subscription/anomaly modules.
 - Always read transaction data through `app.services.transaction_service` (`get_user_transactions`, `get_transaction_for_user`, `get_user_transaction_summary`) rather than querying ORM tables directly.
+
+---
+
+## Module 7 — Cost Optimization & Usage Agent Endpoints (`/optimization/*`)
+
+- `GET /optimization/preferences` & `PUT /optimization/preferences` — Optional user target monthly budget (`target_monthly_budget`), optimization `goal` (`balanced` | `aggressive` | `conservative`), and per-merchant `usage_level` (`frequent` | `occasional` | `rarely` | `unused` | `unknown`), `priority` (`essential` | `nice_to_have` | `low_priority`), and `keep` pin.
+- `POST /optimization/analyze` & `GET /optimization` — Runs deterministic overlap/unused savings calculation + LangGraph Google Gemini reasoning (with deterministic offline fallback). Without explicit usage data, candidates are strictly labeled `potentially_unused`.

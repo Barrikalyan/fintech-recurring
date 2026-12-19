@@ -37,16 +37,18 @@ export default function Dashboard() {
   const [summary, setSummary] = useState(null)
   const [recentTransactions, setRecentTransactions] = useState([])
   const [uploads, setUploads] = useState([])
+  const [selectedUploadId, setSelectedUploadId] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
 
   const loadDashboard = useCallback(async () => {
     setIsLoading(true)
     setErrorMsg('')
+    const activeUpload = selectedUploadId || undefined
     try {
       const [summaryRes, txRes, uploadsRes] = await Promise.allSettled([
-        fetchTransactionSummary(),
-        fetchTransactions({ limit: 5, offset: 0 }),
+        fetchTransactionSummary({ upload_id: activeUpload }),
+        fetchTransactions({ limit: 5, offset: 0, sort_by: 'date', sort_order: 'desc', upload_id: activeUpload }),
         fetchUploads(),
       ])
 
@@ -72,7 +74,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [selectedUploadId])
 
   useEffect(() => {
     loadDashboard()
@@ -126,6 +128,45 @@ export default function Dashboard() {
           </button>
         </div>
       ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Statement Scope
+          </p>
+          <p className="text-xs text-slate-500">
+            {selectedUploadId
+              ? 'Viewing totals and charts for one uploaded statement slip.'
+              : 'Viewing deduplicated combined totals across all uploaded statement slips.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={selectedUploadId}
+            onChange={(e) => setSelectedUploadId(e.target.value)}
+            aria-label="Select statement slip or combined view"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          >
+            <option value="">
+              All Slips Combined ({uploads.length} {uploads.length === 1 ? 'file' : 'files'})
+            </option>
+            {uploads.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.original_filename || 'Statement'} ({u.imported_rows} imported)
+              </option>
+            ))}
+          </select>
+          {selectedUploadId ? (
+            <button
+              type="button"
+              onClick={() => setSelectedUploadId('')}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              Show Combined
+            </button>
+          ) : null}
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -281,7 +322,7 @@ export default function Dashboard() {
             <p className="text-xs text-slate-500">Latest entries from your uploaded statements</p>
           </div>
           <Link
-            to="/transactions"
+            to={selectedUploadId ? `/transactions?upload_id=${encodeURIComponent(selectedUploadId)}` : '/transactions'}
             className="text-sm font-semibold text-emerald-600 transition hover:text-emerald-700"
           >
             View All &rarr;

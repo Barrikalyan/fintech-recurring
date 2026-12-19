@@ -4,6 +4,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.routes.auth import router as auth_router
+from app.api.routes.optimization import router as optimization_router
+from app.api.routes.subscriptions import router as subscriptions_router
 from app.api.routes.transactions import router as transactions_router
 from app.config import Settings, settings
 from app.core.exceptions import register_exception_handlers
@@ -33,6 +35,8 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
 
     application.include_router(auth_router)
     application.include_router(transactions_router)
+    application.include_router(subscriptions_router)
+    application.include_router(optimization_router)
 
     @application.get("/health", tags=["health"])
     def health_check(db: Session = Depends(get_db)) -> dict[str, str]:

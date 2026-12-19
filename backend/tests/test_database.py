@@ -20,12 +20,14 @@ def test_alembic_head_applied_and_tables_exist(test_engine: Engine) -> None:
         "transactions",
         "refresh_tokens",
         "audit_logs",
+        "optimization_settings",
+        "subscription_preferences",
         "alembic_version",
     } <= tables
 
     with test_engine.connect() as conn:
         version_num = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-    assert version_num == "0003_add_duplicate_rows"
+    assert version_num == "0004_optimization_prefs"
 
 
 def test_health_endpoint(override_get_db: None) -> None:

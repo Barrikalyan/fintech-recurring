@@ -10,7 +10,16 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.config import normalize_neon_url, settings  # noqa: E402
-from app.models import AuditLog, Base, RefreshToken, Transaction, TransactionUpload, User  # noqa: E402, F401
+from app.models import (  # noqa: E402, F401
+    AuditLog,
+    Base,
+    OptimizationSettings,
+    RefreshToken,
+    SubscriptionPreference,
+    Transaction,
+    TransactionUpload,
+    User,
+)
 
 config = context.config
 

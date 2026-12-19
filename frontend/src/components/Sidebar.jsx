@@ -4,6 +4,7 @@ import {
   BellRing,
   LayoutDashboard,
   LogOut,
+  PiggyBank,
   Repeat,
   Settings,
   ShieldCheck,
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
   { to: '/upload', label: 'Upload Statements', icon: UploadCloud },
   { to: '/subscriptions', label: 'Subscriptions', icon: Repeat },
+  { to: '/optimization', label: 'Cost Optimization', icon: PiggyBank },
   { to: '/alerts', label: 'Payment Alerts', icon: BellRing },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
