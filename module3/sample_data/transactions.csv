@@ -1,0 +1,44 @@
+transaction_id,merchant,amount,date,category,payment_method,description,currency
+TXN-1001,Netflix,199,2026-07-05,Entertainment,UPI AutoPay,Monthly mobile plan subscription,INR
+TXN-1002,Spotify,119,2026-07-15,Music,UPI AutoPay,Spotify Individual monthly plan,INR
+TXN-1003,Google Storage,130,2026-07-18,Cloud Storage,E-Mandate,Google One 100GB monthly plan,INR
+TXN-1004,YouTube Premium,149,2026-07-20,Entertainment,UPI AutoPay,Ad-free streaming subscription,INR
+TXN-1005,Apple iCloud,75,2026-07-22,Cloud Storage,E-Mandate,iCloud+ 50GB storage plan,INR
+TXN-1006,Airtel Broadband,799,2026-07-25,Internet,E-Mandate,Fiber internet monthly bill,INR
+TXN-1007,Amazon Prime,299,2026-07-28,Shopping & Video,UPI AutoPay,Prime monthly membership,INR
+TXN-1008,NETFLIX.COM *4821,199,2026-08-05,Entertainment,UPI AutoPay,Monthly subscription renewal,INR
+TXN-1009,SPOTIFY INDIA,119,2026-08-15,Music,UPI AutoPay,Spotify Individual monthly plan,INR
+TXN-1010,GOOGLE *STORAGE,130,2026-08-18,Cloud Storage,E-Mandate,Google One 100GB monthly plan,INR
+TXN-1011,YouTube Premium,149,2026-08-20,Entertainment,UPI AutoPay,Ad-free streaming subscription,INR
+TXN-1012,Apple iCloud,75,2026-08-22,Cloud Storage,E-Mandate,iCloud+ 50GB storage plan,INR
+TXN-1013,Airtel Broadband,799,2026-08-25,Internet,E-Mandate,Fiber internet monthly bill,INR
+TXN-1014,Amazon Prime,299,2026-08-28,Shopping & Video,UPI AutoPay,Prime monthly membership,INR
+TXN-1015,Netflix,299,2026-09-05,Entertainment,UPI AutoPay,Subscription tier tariff revision,INR
+TXN-1016,Spotify,119,2026-09-15,Music,UPI AutoPay,Spotify Individual monthly plan,INR
+TXN-1017,Google Storage,130,2026-09-18,Cloud Storage,E-Mandate,Google One 100GB monthly plan,INR
+TXN-1018,YouTube Premium,149,2026-09-20,Entertainment,UPI AutoPay,Ad-free streaming subscription,INR
+TXN-1019,Apple iCloud,75,2026-09-22,Cloud Storage,E-Mandate,iCloud+ 50GB storage plan,INR
+TXN-1020,Airtel Broadband,899,2026-09-25,Internet,E-Mandate,Fiber internet revised monthly tariff,INR
+TXN-1021,Amazon Prime,179,2026-09-28,Shopping & Video,UPI AutoPay,Downgraded to Prime Lite plan,INR
+TXN-1022,Netflix,299,2026-10-05,Entertainment,UPI AutoPay,Monthly subscription renewal,INR
+TXN-1023,Spotify,119,2026-10-15,Music,UPI AutoPay,Spotify Individual monthly plan,INR
+TXN-1024,Spotify,119,2026-10-15,Music,UPI AutoPay,Spotify Individual monthly plan retry,INR
+TXN-1025,Google Storage,130,2026-10-18,Cloud Storage,E-Mandate,Google One 100GB monthly plan,INR
+TXN-1026,YouTube Premium,149,2026-10-20,Entertainment,UPI AutoPay,Ad-free streaming subscription,INR
+TXN-1027,Apple iCloud,75,2026-10-22,Cloud Storage,E-Mandate,iCloud+ 50GB storage plan,INR
+TXN-1028,Airtel Broadband,899,2026-10-25,Internet,E-Mandate,Fiber internet monthly bill,INR
+TXN-1029,Amazon Prime,179,2026-10-28,Shopping & Video,UPI AutoPay,Prime Lite monthly membership,INR
+TXN-1030,Netflix,299,2026-11-05,Entertainment,UPI AutoPay,Monthly subscription renewal,INR
+TXN-1031,Spotify,119,2026-11-15,Music,UPI AutoPay,Spotify Individual monthly plan,INR
+TXN-1032,Luxury Electronics Store,5000,2026-11-18,Shopping,Auto-Debit,Unfamiliar one-time high value debit,INR
+TXN-1033,Google Storage,130,2026-11-18,Cloud Storage,E-Mandate,Google One 100GB monthly plan,INR
+TXN-1034,YouTube Premium,149,2026-11-20,Entertainment,UPI AutoPay,Ad-free streaming subscription,INR
+TXN-1035,Apple iCloud,75,2026-11-22,Cloud Storage,E-Mandate,iCloud+ 50GB storage plan,INR
+TXN-1036,Airtel Broadband,999,2026-11-25,Internet,E-Mandate,Fiber internet upgraded plan tariff,INR
+TXN-1037,Netflix,299,2026-12-05,Entertainment,UPI AutoPay,Monthly subscription renewal,INR
+TXN-1038,Global Cloud Hosting,8450,2026-12-08,Cloud Services,E-Mandate,Unexpected enterprise cloud charge,INR
+TXN-1039,Spotify,119,2026-12-15,Music,UPI AutoPay,Spotify Individual monthly plan,INR
+TXN-1040,Google Storage,130,2026-12-18,Cloud Storage,E-Mandate,Google One 100GB monthly plan,INR
+TXN-1041,YouTube Premium,149,2026-12-20,Entertainment,UPI AutoPay,Ad-free streaming subscription,INR
+TXN-1042,Apple iCloud,75,2026-12-22,Cloud Storage,E-Mandate,iCloud+ 50GB storage plan,INR
+TXN-1043,Airtel Broadband,999,2026-12-25,Internet,E-Mandate,Fiber internet monthly bill,INR
