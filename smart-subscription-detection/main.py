@@ -10,8 +10,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from config.settings import settings
+from routes.notification_routes import router as notification_router
 from routes.subscription_routes import router as subscription_router
 from routes.transaction_routes import router as transaction_router
+from services.reminder_scheduler import default_scheduler
 
 
 logging.basicConfig(
@@ -25,7 +27,9 @@ logger = logging.getLogger("smart_subscription_detection")
 async def lifespan(_: FastAPI):
     settings.store_dir.mkdir(parents=True, exist_ok=True)
     logger.info("Starting %s v%s", settings.app_name, settings.app_version)
+    default_scheduler.start()
     yield
+    default_scheduler.stop()
     logger.info("Shutting down %s", settings.app_name)
 
 
@@ -42,7 +46,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=list(settings.cors_origins),
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -81,9 +85,16 @@ def health_check() -> dict:
             "GET /subscriptions",
             "GET /subscriptions/summary",
             "GET /subscriptions/{merchant}",
+            "GET /notifications/preferences",
+            "PUT /notifications/preferences",
+            "GET /notifications/history",
+            "GET /notifications/upcoming",
+            "POST /notifications/test",
+            "POST /notifications/check",
         ],
     }
 
 
 app.include_router(transaction_router)
 app.include_router(subscription_router)
+app.include_router(notification_router)

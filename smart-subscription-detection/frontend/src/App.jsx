@@ -6,6 +6,8 @@ import OverviewPage from "./pages/OverviewPage";
 import UploadPage from "./pages/UploadPage";
 import TransactionsPage from "./pages/TransactionsPage";
 import SubscriptionsPage from "./pages/SubscriptionsPage";
+import PredictionsPage from "./pages/PredictionsPage";
+import NotificationsPage from "./pages/NotificationsPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import SubscriptionDetailModal from "./pages/SubscriptionDetailModal";
 import {
@@ -18,6 +20,12 @@ import {
   isNotFoundError,
   runSubscriptionDetection,
 } from "./services/api";
+import {
+  PREDICTION_API_BASE_URL,
+  checkPredictionHealth,
+  extractPredictionApiError,
+  generatePredictions,
+} from "./services/predictionApi";
 
 const PAGE_TITLES = {
   overview: {
@@ -35,6 +43,14 @@ const PAGE_TITLES = {
   subscriptions: {
     title: "Subscription Detection",
     subtitle: "Execute detection, filter recurring candidates, and inspect merchant details",
+  },
+  predictions: {
+    title: "Upcoming Predictions",
+    subtitle: "Module 4 • LangGraph payment forecasting with Gemini AI explanations",
+  },
+  notifications: {
+    title: "Notification Center",
+    subtitle: "Single-user Twilio SMS & WhatsApp due-date alerts and delivery log",
   },
   analytics: {
     title: "Expense Analytics",
@@ -57,6 +73,15 @@ export default function App() {
   const [subscriptionsData, setSubscriptionsData] = useState(null);
   const [summaryData, setSummaryData] = useState(null);
   const [selectedMerchant, setSelectedMerchant] = useState(null);
+
+  // Module 4 (LangGraph Payment Prediction Agent) state
+  const [predictionStatus, setPredictionStatus] = useState("checking"); // checking | healthy | offline
+  const [predictionHealth, setPredictionHealth] = useState(null);
+  const [predictionData, setPredictionData] = useState(null);
+  const [predictionError, setPredictionError] = useState(null);
+  const [generatingPredictions, setGeneratingPredictions] = useState(false);
+  const [userId, setUserId] = useState("user_123");
+  const [daysAhead, setDaysAhead] = useState(30);
 
   const showToast = useCallback((message, variant = "success") => {
     setToast({ message, variant });
@@ -110,9 +135,49 @@ export default function App() {
     }
   }, []);
 
+  const refreshPredictionHealth = useCallback(async () => {
+    setPredictionStatus("checking");
+    setPredictionError(null);
+    try {
+      const h = await checkPredictionHealth();
+      setPredictionHealth(h);
+      setPredictionStatus(h?.status === "healthy" ? "healthy" : "offline");
+    } catch (err) {
+      setPredictionStatus("offline");
+      setPredictionHealth(null);
+    }
+  }, []);
+
   useEffect(() => {
     refreshAll();
-  }, [refreshAll]);
+    refreshPredictionHealth();
+  }, [refreshAll, refreshPredictionHealth]);
+
+  const handleGeneratePredictions = async () => {
+    const cleanUid = userId.trim();
+    if (!cleanUid) {
+      setPredictionError("Please enter a valid User ID.");
+      return;
+    }
+    setGeneratingPredictions(true);
+    setPredictionError(null);
+    try {
+      const res = await generatePredictions({
+        user_id: cleanUid,
+        days_ahead: daysAhead,
+      });
+      setPredictionData(res);
+      showToast(
+        `Generated ${res.summary?.eligible_recurring_count ?? 0} upcoming payment predictions.`
+      );
+    } catch (err) {
+      setPredictionError(
+        extractPredictionApiError(err, "Failed to generate payment predictions.")
+      );
+    } finally {
+      setGeneratingPredictions(false);
+    }
+  };
 
   const handleDetect = async () => {
     setDetecting(true);
@@ -162,6 +227,8 @@ export default function App() {
         onSelectTab={setActiveTab}
         backendStatus={backendStatus}
         apiBaseUrl={API_BASE_URL}
+        predictionStatus={predictionStatus}
+        predictionApiBaseUrl={PREDICTION_API_BASE_URL}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
@@ -198,7 +265,7 @@ export default function App() {
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
                 <span className="hidden sm:inline">Refresh</span>
               </button>
-              {activeTab !== "subscriptions" && (
+              {activeTab !== "subscriptions" && activeTab !== "predictions" && activeTab !== "notifications" && (
                 <button
                   onClick={handleDetect}
                   disabled={detecting || !hasTransactions || backendStatus !== "healthy"}
@@ -262,6 +329,26 @@ export default function App() {
               onSelectMerchant={setSelectedMerchant}
               onNavigate={setActiveTab}
             />
+          )}
+
+          {activeTab === "predictions" && (
+            <PredictionsPage
+              predictionStatus={predictionStatus}
+              predictionHealth={predictionHealth}
+              predictionData={predictionData}
+              predictionError={predictionError}
+              generating={generatingPredictions}
+              userId={userId}
+              onChangeUserId={setUserId}
+              daysAhead={daysAhead}
+              onChangeDaysAhead={setDaysAhead}
+              onGenerate={handleGeneratePredictions}
+              onRetryHealth={refreshPredictionHealth}
+            />
+          )}
+
+          {activeTab === "notifications" && (
+            <NotificationsPage onToast={showToast} />
           )}
 
           {activeTab === "analytics" && (
