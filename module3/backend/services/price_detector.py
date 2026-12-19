@@ -3,6 +3,7 @@ Feature 1: Subscription price increase detection service.
 """
 
 from collections import defaultdict
+from datetime import date
 import math
 import re
 from typing import Any, Dict, List
@@ -39,6 +40,126 @@ def _is_obvious_non_recurring(record: Dict[str, Any]) -> bool:
         marker in text
         for marker in ("tax", "fee", "one-time", "one time", "purchase", "refund")
     )
+
+
+RECOGNIZED_SUBSCRIPTION_PROVIDERS = {
+    "netflix",
+    "spotify",
+    "apple icloud",
+    "amazon prime",
+    "prime video",
+    "google storage",
+    "google one",
+    "youtube premium",
+    "disney+ hotstar",
+    "disney hotstar",
+    "hotstar",
+    "jiofiber",
+    "jio fiber",
+    "airtel broadband",
+    "chatgpt plus",
+    "openai",
+    "swiggy one",
+    "zomato gold",
+}
+
+ORDINARY_PURCHASE_MARKERS = (
+    "grocery", "groceries", "fuel", "gas station", "petrol", "diesel",
+    "cafe", "coffee", "restaurant", "lunch", "dinner", "breakfast",
+    "food", "shopping", "retail", "pharmacy", "medicine",
+)
+
+SUBSCRIPTION_CATEGORY_MARKERS = (
+    "subscription", "streaming", "entertainment", "cloud",
+    "saas", "software", "telecom", "broadband", "internet",
+    "mobile plan", "digital", "e-mandate",
+)
+
+SUBSCRIPTION_DESCRIPTION_MARKERS = (
+    "monthly subscription", "annual subscription", "recurring",
+    "subscription", "membership", "plan", "e-mandate",
+)
+
+
+def _merchant_key(merchant: str) -> str:
+    return re.sub(r"\s+", " ", merchant.strip().lower())
+
+
+def _record_text(record: Dict[str, Any]) -> str:
+    return " ".join(
+        str(record.get(field) or "")
+        for field in ("merchant", "category", "description")
+    ).lower()
+
+
+def _is_obvious_ordinary_purchase(record: Dict[str, Any]) -> bool:
+    text = _record_text(record)
+    return any(marker in text for marker in ORDINARY_PURCHASE_MARKERS)
+
+
+def _is_recognized_subscription_provider(merchant: str) -> bool:
+    key = _merchant_key(merchant)
+    if key in RECOGNIZED_SUBSCRIPTION_PROVIDERS:
+        return True
+    return any(
+        key.startswith(f"{provider} ")
+        or key.endswith(f" {provider}")
+        for provider in RECOGNIZED_SUBSCRIPTION_PROVIDERS
+    )
+
+
+def _has_subscription_record_evidence(record: Dict[str, Any]) -> bool:
+    category = str(record.get("category") or "").lower()
+    description = str(record.get("description") or "").lower()
+    category_match = any(marker in category for marker in SUBSCRIPTION_CATEGORY_MARKERS)
+    description_match = any(marker in description for marker in SUBSCRIPTION_DESCRIPTION_MARKERS)
+    return category_match or description_match
+
+
+def _parse_iso_date(value: str) -> date | None:
+    try:
+        return date.fromisoformat(value[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def _has_consistent_recurring_interval(records: List[Dict[str, Any]]) -> bool:
+    dates = sorted(
+        parsed
+        for parsed in (_parse_iso_date(str(record.get("date") or "")) for record in records)
+        if parsed is not None
+    )
+    if len(dates) < 2:
+        return False
+
+    intervals = [
+        (later - earlier).days
+        for earlier, later in zip(dates, dates[1:])
+        if later > earlier
+    ]
+    if not intervals:
+        return False
+
+    median_interval = sorted(intervals)[len(intervals) // 2]
+    return 20 <= median_interval <= 70 or 335 <= median_interval <= 400
+
+
+def _is_subscription_merchant(merchant: str, records: List[Dict[str, Any]]) -> bool:
+    if len(records) < 2:
+        return False
+    if any(_is_obvious_ordinary_purchase(record) for record in records):
+        return False
+    if not _has_consistent_recurring_interval(records):
+        return False
+
+    if _is_recognized_subscription_provider(merchant):
+        return True
+
+    evidence_count = sum(
+        1 for record in records
+        if _has_subscription_record_evidence(record)
+    )
+    return evidence_count >= 2
 
 
 def compute_price_increase_severity(
@@ -85,6 +206,8 @@ def detect_price_increases(
 
     for merchant, records in sorted(by_merchant.items()):
         if len(records) < 2:
+            continue
+        if not _is_subscription_merchant(merchant, records):
             continue
 
         # Sort chronologically by date, then transaction_id for deterministic ordering

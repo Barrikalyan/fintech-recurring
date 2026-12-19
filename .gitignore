@@ -7,10 +7,18 @@ neon
 # Virtual environments & Python caches
 venv/
 .venv/
+env/
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+.coverage
+
+# Local databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
 
 # Uploaded statements (keep directory placeholder only)
 backend/uploads/*
@@ -20,6 +28,9 @@ backend/uploads/**/*.csv
 backend/uploads/**/*.xlsx
 
 # Frontend dependencies, build output, and local env
+node_modules/
+dist/
+build/
 frontend/node_modules/
 frontend/dist/
 frontend/.env

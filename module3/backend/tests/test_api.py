@@ -15,6 +15,15 @@ def test_health_and_api_info():
     with TestClient(app) as client:
         assert client.get("/").status_code == 200
         assert client.get("/health").json()["status"] == "healthy"
+        cors = client.options(
+            "/api/summary",
+            headers={
+                "Origin": "http://localhost:5175",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert cors.status_code == 200
+        assert cors.headers["access-control-allow-origin"] == "http://localhost:5175"
 
 
 def test_analyze_returns_a_clear_error_when_analysis_fails(monkeypatch):
@@ -103,8 +112,9 @@ def test_api_validation_duplicate_import_clear_and_pdf():
             files={"file": ("transactions.csv", sample, "text/csv")},
         )
         assert second.status_code == 201
-        assert second.json()["imported_count"] == 0
-        assert second.json()["skipped_existing_count"] == 43
+        assert second.json()["imported_count"] == 43
+        assert second.json()["skipped_existing_count"] == 0
+        assert second.json()["rejected_count"] == 0
 
         no_data = client.post("/api/analyze")
         assert no_data.status_code == 200
@@ -155,9 +165,62 @@ def test_integration_csv_validation_rows_analysis_and_reimport():
             files={"file": ("integration.csv", csv_bytes, "text/csv")},
         )
         assert reupload.status_code == 201
-        assert reupload.json()["imported_count"] == 0
-        assert reupload.json()["skipped_existing_count"] == 8
+        assert reupload.json()["imported_count"] == 8
+        assert reupload.json()["skipped_existing_count"] == 0
         assert len(client.get("/api/transactions").json()) == 8
+
+
+def test_upload_replaces_previous_dataset_and_analysis():
+    db_module.Base.metadata.drop_all(bind=db_module.engine)
+    db_module.Base.metadata.create_all(bind=db_module.engine)
+    initial_csv = (
+        b"transaction_id,merchant,amount,date\n"
+        b"OLD-001,Netflix,199,2026-01-01\n"
+        b"OLD-002,Netflix,299,2026-02-01\n"
+    )
+    replacement_csv = (
+        b"transaction_id,merchant,amount,date\n"
+        b"NEW-001,Spotify,119,2026-03-01\n"
+        b"NEW-002,Grocery Store,500,2026-03-02\n"
+    )
+
+    with TestClient(app) as client:
+        first_upload = client.post(
+            "/api/transactions/upload",
+            files={"file": ("first.csv", initial_csv, "text/csv")},
+        )
+        assert first_upload.status_code == 201
+        assert client.post("/api/analyze").status_code == 200
+        assert client.get("/api/alerts").json()
+
+        replacement = client.post(
+            "/api/transactions/upload",
+            files={"file": ("replacement.csv", replacement_csv, "text/csv")},
+        )
+        assert replacement.status_code == 201
+        assert replacement.json()["imported_count"] == 2
+        assert replacement.json()["skipped_existing_count"] == 0
+
+        transactions = client.get("/api/transactions").json()
+        assert {tx["transaction_id"] for tx in transactions} == {"NEW-001", "NEW-002"}
+        assert client.get("/api/alerts").json() == []
+        summary = client.get("/api/summary").json()["summary"]
+        assert summary["total_stored_transactions"] == 2
+        assert summary["total_transactions_analyzed"] == 0
+
+        invalid_upload = client.post(
+            "/api/transactions/upload",
+            files={
+                "file": (
+                    "invalid.csv",
+                    b"transaction_id,merchant,amount,date\nBAD-001,,100,2026-03-03\n",
+                    "text/csv",
+                )
+            },
+        )
+        assert invalid_upload.status_code == 201
+        assert invalid_upload.json()["imported_count"] == 0
+        assert len(client.get("/api/transactions").json()) == 2
 
 
 def test_csv_row_validation_cases():

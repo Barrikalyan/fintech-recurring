@@ -161,7 +161,11 @@ function App() {
     setNotice('')
     try {
       const result = await uploadTransactions(selectedFile)
-      setNotice(`${result.imported_count} transaction(s) imported; ${result.rejected_count} rejected/skipped.`)
+      setNotice(
+        `${result.imported_count} transaction(s) imported; ` +
+        `${result.skipped_existing_count} existing transaction(s) skipped; ` +
+        `${result.rejected_count} row(s) rejected.`,
+      )
       await loadDashboard()
     } catch (err) {
       setError(err.message)
@@ -287,7 +291,7 @@ function App() {
             {loading ? <Loading /> : (
               <>
                 <section className="stats-grid">
-                  <StatCard label="Transactions analyzed" value={counts?.total_stored_transactions || 0} icon={CreditCard} accent="violet" />
+                  <StatCard label="Transactions in dataset" value={counts?.total_stored_transactions || 0} icon={CreditCard} accent="violet" />
                   <StatCard label="Total alerts" value={counts?.total_alerts_detected || 0} icon={Bell} accent="amber" />
                   <StatCard label="Price increases" value={counts?.price_increases_detected || 0} icon={CircleDollarSign} accent="blue" />
                   <StatCard label="Possible duplicates" value={counts?.possible_duplicates_detected || 0} icon={Users} accent="rose" />
@@ -415,7 +419,7 @@ function formatFileSize(size) {
 function UploadCard({ busy, dragging, setDragging, dragDepthRef, fileInputRef, selectedFile, onUpload, onSubmit, onAnalyze, onClear }) {
   return (
     <div className="panel upload-panel">
-      <PanelHead title="Data controls" subtitle="Import or analyze transactions" />
+      <PanelHead title="Data controls" subtitle="A new CSV replaces the current dataset" />
       <div
         className={dragging ? 'dropzone dragging' : 'dropzone'}
         role="button"

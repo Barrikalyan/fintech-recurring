@@ -30,6 +30,21 @@ def test_cleaner_parses_dates_and_rejects_invalid_rows():
     assert result["rejected_count"] == 2
 
 
+def test_cleaner_counts_existing_imports_as_skipped_not_rejected():
+    csv_bytes = b"transaction_id,merchant,amount,date\nT1,Netflix,199,2026-07-01\n"
+
+    result = parse_and_clean_csv(csv_bytes, existing_transaction_ids={"T1"})
+
+    assert result["imported_count"] == 0
+    assert result["skipped_existing_count"] == 1
+    assert result["rejected_count"] == 0
+    assert result["total_rows"] == (
+        result["imported_count"]
+        + result["skipped_existing_count"]
+        + result["rejected_count"]
+    )
+
+
 def test_price_increase_is_detected_and_decrease_is_ignored():
     txns = [
         {"transaction_id": "1", "merchant": "Netflix", "amount": 199, "date": "2026-07-01"},
@@ -41,6 +56,46 @@ def test_price_increase_is_detected_and_decrease_is_ignored():
     assert alerts[0]["previous_amount"] == 199
     assert alerts[0]["current_amount"] == 299
     assert alerts[0]["percentage_change"] == 50.25
+
+
+def test_spotify_recurring_payments_do_not_create_price_increase():
+    txns = [
+        {"transaction_id": "S1", "merchant": "Spotify", "amount": 119, "date": "2026-07-01", "category": "Entertainment", "description": "Monthly subscription"},
+        {"transaction_id": "S2", "merchant": "Spotify", "amount": 119, "date": "2026-08-01", "category": "Entertainment", "description": "Monthly subscription"},
+        {"transaction_id": "S3", "merchant": "Spotify", "amount": 119, "date": "2026-09-01", "category": "Entertainment", "description": "Monthly subscription"},
+    ]
+    assert detect_price_increases(txns) == []
+
+
+def test_grocery_fuel_and_cafe_changes_are_not_subscription_increases():
+    txns = [
+        {"transaction_id": "G1", "merchant": "Green Basket Grocery", "amount": 640, "date": "2026-01-12", "category": "Groceries", "description": "Weekly groceries"},
+        {"transaction_id": "G2", "merchant": "Green Basket Grocery", "amount": 720, "date": "2026-03-12", "category": "Groceries", "description": "Weekly groceries"},
+        {"transaction_id": "F1", "merchant": "City Fuel Station", "amount": 1200, "date": "2026-01-15", "category": "Transport", "description": "Fuel"},
+        {"transaction_id": "F2", "merchant": "City Fuel Station", "amount": 1350, "date": "2026-04-15", "category": "Transport", "description": "Fuel"},
+        {"transaction_id": "C1", "merchant": "Metro Cafe", "amount": 280, "date": "2026-02-18", "category": "Food", "description": "Lunch"},
+        {"transaction_id": "C2", "merchant": "Metro Cafe", "amount": 310, "date": "2026-05-18", "category": "Food", "description": "Lunch"},
+    ]
+    assert detect_price_increases(txns) == []
+
+
+def test_unknown_merchant_needs_subscription_evidence_before_price_increase():
+    txns = [
+        {"transaction_id": "U1", "merchant": "Mystery Store", "amount": 100, "date": "2026-07-01", "category": "Shopping", "description": "One-time purchase"},
+        {"transaction_id": "U2", "merchant": "Mystery Store", "amount": 150, "date": "2026-08-01", "category": "Shopping", "description": "One-time purchase"},
+    ]
+    assert detect_price_increases(txns) == []
+
+
+def test_unknown_subscription_with_explicit_recurring_evidence_can_be_detected():
+    txns = [
+        {"transaction_id": "U1", "merchant": "Mystery Cloud", "amount": 100, "date": "2026-07-01", "category": "SaaS Subscription", "description": "Monthly subscription"},
+        {"transaction_id": "U2", "merchant": "Mystery Cloud", "amount": 100, "date": "2026-08-01", "category": "SaaS Subscription", "description": "Monthly subscription"},
+        {"transaction_id": "U3", "merchant": "Mystery Cloud", "amount": 125, "date": "2026-09-01", "category": "SaaS Subscription", "description": "Subscription plan increase"},
+    ]
+    alerts = detect_price_increases(txns)
+    assert len(alerts) == 1
+    assert alerts[0]["percentage_change"] == 25.0
 
 
 def test_duplicate_payment_requires_matching_merchant_amount_and_date():

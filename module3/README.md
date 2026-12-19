@@ -132,6 +132,8 @@ Optional columns: `category`, `payment_method`, `description`, `currency`.
 
 Dates accept ISO and several common day/month formats. Merchant names are normalized and sensitive text is redacted. Positive, finite numeric amounts are required.
 
+Each CSV upload containing valid rows replaces the current transaction dataset and clears its alerts, analysis runs, and investigations. Files with no valid rows do not replace the current dataset.
+
 ## Severity Configuration
 
 Thresholds are defined in `backend/config.py`.
