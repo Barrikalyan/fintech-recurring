@@ -12,6 +12,7 @@ const ROUTE_TITLES = {
   '/upload': 'Upload Bank Statement',
   '/subscriptions': 'Recurring Subscriptions',
   '/upcoming': 'Upcoming Subscriptions',
+  '/anomalies': 'Anomaly Detection (Module 3)',
   '/optimization': 'Cost Optimization Agent',
   '/notifications': 'Notification Center',
   '/alerts': 'Payment Alerts & Predictions',

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.routes.anomalies import router as anomalies_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.notifications import router as notifications_router
 from app.api.routes.optimization import router as optimization_router
@@ -39,6 +40,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     application.include_router(transactions_router)
     application.include_router(subscriptions_router)
     application.include_router(predictions_router)
+    application.include_router(anomalies_router)
     application.include_router(notifications_router)
     application.include_router(optimization_router)
 

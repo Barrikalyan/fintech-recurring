@@ -94,6 +94,7 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("GEMINI_API_KEY", "GOOGLE_API_KEY", "API_KEY"),
     )
     gemini_model: str = Field(default="gemini-3.5-flash-lite", alias="GEMINI_MODEL")
+    tavily_api_key: str = Field(default="", alias="TAVILY_API_KEY")
 
     # Statement upload settings
     max_upload_mb: int = Field(default=5, ge=1, le=50, alias="MAX_UPLOAD_MB")

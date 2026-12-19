@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import DashboardLayout from './layouts/DashboardLayout'
 import Alerts from './pages/Alerts'
+import AnomalyDetection from './pages/AnomalyDetection'
 import CostOptimization from './pages/CostOptimization'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="upload" element={<UploadStatement />} />
             <Route path="subscriptions" element={<Subscriptions />} />
             <Route path="upcoming" element={<UpcomingPayments />} />
+            <Route path="anomalies" element={<AnomalyDetection />} />
             <Route path="optimization" element={<CostOptimization />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="alerts" element={<Alerts />} />
