@@ -408,6 +408,56 @@ export default function CostOptimization() {
             )}
           </section>
 
+          {/* Potentially Unused & Review Candidates */}
+          {report?.potentially_unused?.length ? (
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">
+                  Unused &amp; Potentially Unused Subscriptions
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Confirmed from your usage notes, or flagged as potentially unused where direct app telemetry is unavailable
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {report.potentially_unused.map((item) => {
+                  const statusLabel =
+                    item.usage_status === 'unused_confirmed'
+                      ? 'Confirmed Unused'
+                      : item.usage_status === 'underutilized'
+                        ? 'Rarely Used'
+                        : 'Potentially Unused (Unverified)'
+                  const statusStyle =
+                    item.usage_status === 'unused_confirmed'
+                      ? 'bg-rose-100 text-rose-800'
+                      : item.usage_status === 'underutilized'
+                        ? 'bg-sky-100 text-sky-800'
+                        : 'bg-amber-100 text-amber-800'
+                  return (
+                    <div
+                      key={item.merchant}
+                      className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-slate-900">{item.merchant}</span>
+                          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusStyle}`}>
+                            {statusLabel}
+                          </span>
+                        </div>
+                        <span className="text-sm font-bold text-slate-900 tabular-nums">
+                          {formatMoney(item.monthly_cost)}/mo
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600">{item.reason}</p>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          ) : null}
+
           {/* AI Recommendations */}
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
             <div>
@@ -426,40 +476,44 @@ export default function CostOptimization() {
               </div>
             ) : (
               <div className="space-y-3">
-                {report.recommendations.map((rec, idx) => (
-                  <div
-                    key={`${rec.merchant}-${idx}`}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-slate-900">{rec.title}</span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                            rec.confidence_note === 'potentially_unused_no_usage_data'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-emerald-100 text-emerald-800'
-                          }`}
-                        >
-                          {rec.confidence_note === 'potentially_unused_no_usage_data'
-                            ? 'Potentially Unused (No Usage Data)'
-                            : rec.confidence_note === 'overlap_signal'
-                              ? 'Overlap Signal'
-                              : 'User Confirmed Usage'}
-                        </span>
+                {report.recommendations.map((rec, idx) => {
+                  const actionBadge =
+                    rec.action_type === 'cancel_unused'
+                      ? { label: 'Unused (Confirmed)', cls: 'bg-rose-100 text-rose-800' }
+                      : rec.action_type === 'downgrade_or_pause'
+                        ? { label: 'Rarely Used', cls: 'bg-sky-100 text-sky-800' }
+                        : rec.confidence_note === 'potentially_unused_no_usage_data'
+                          ? { label: 'Potentially Unused (No Usage Data)', cls: 'bg-amber-100 text-amber-800' }
+                          : { label: 'Overlap Signal', cls: 'bg-emerald-100 text-emerald-800' }
+
+                  return (
+                    <div
+                      key={`${rec.merchant}-${idx}`}
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-lg bg-[#0B1528] px-2.5 py-0.5 text-xs font-bold tracking-wide text-white">
+                            {rec.merchant}
+                          </span>
+                          <span className="font-semibold text-slate-900">{rec.title}</span>
+                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${actionBadge.cls}`}>
+                            {actionBadge.label}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600">{rec.reason}</p>
                       </div>
-                      <p className="text-xs text-slate-600">{rec.reason}</p>
+                      <div className="shrink-0 text-left sm:text-right">
+                        <p className="text-sm font-bold text-emerald-700 tabular-nums">
+                          +{formatMoney(rec.estimated_monthly_savings)}/mo
+                        </p>
+                        <p className="text-[11px] text-slate-500 tabular-nums">
+                          {formatMoney(rec.estimated_annual_savings)}/yr
+                        </p>
+                      </div>
                     </div>
-                    <div className="shrink-0 text-left sm:text-right">
-                      <p className="text-sm font-bold text-emerald-700 tabular-nums">
-                        +{formatMoney(rec.estimated_monthly_savings)}/mo
-                      </p>
-                      <p className="text-[11px] text-slate-500 tabular-nums">
-                        {formatMoney(rec.estimated_annual_savings)}/yr
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             )}
           </section>

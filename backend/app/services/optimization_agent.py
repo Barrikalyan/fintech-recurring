@@ -218,7 +218,8 @@ def _reason_node(state: AgentState) -> AgentState:
             "STRICT RULES: "
             "1) Never invent or recalculate numbers—use only the INR amounts provided. "
             "2) Whenever confidence_note is 'potentially_unused_no_usage_data', state clearly that usage is unverified / potentially unused (never call it definitively unused). "
-            "3) For overlaps, suggest reviewing whether both services are needed rather than commanding cancellation."
+            "3) For overlaps, suggest reviewing whether both services are needed rather than commanding cancellation. "
+            "4) Always include the exact merchant name in every recommendation title and reason (e.g., 'Cancel unused CULT.FIT')."
         )
         narrative: LLMAgentNarrative = structured_llm.invoke(
             [
