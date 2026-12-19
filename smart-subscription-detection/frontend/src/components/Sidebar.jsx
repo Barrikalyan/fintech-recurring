@@ -2,6 +2,8 @@ import React from "react";
 import {
   Activity,
   BarChart3,
+  Bell,
+  CalendarClock,
   FileUp,
   LayoutDashboard,
   ListOrdered,
@@ -14,6 +16,8 @@ const NAV_ITEMS = [
   { id: "upload", label: "Upload Transactions", icon: FileUp },
   { id: "transactions", label: "Transaction History", icon: ListOrdered },
   { id: "subscriptions", label: "Subscriptions", icon: Repeat },
+  { id: "predictions", label: "Upcoming Predictions", icon: CalendarClock, badge: "AI" },
+  { id: "notifications", label: "Notification Center", icon: Bell },
   { id: "analytics", label: "Expense Analytics", icon: BarChart3 },
 ];
 
@@ -22,6 +26,8 @@ export default function Sidebar({
   onSelectTab,
   backendStatus,
   apiBaseUrl,
+  predictionStatus = "checking",
+  predictionApiBaseUrl = "http://127.0.0.1:8001",
   mobileOpen,
   onCloseMobile,
 }) {
@@ -39,6 +45,13 @@ export default function Sidebar({
       ? "Checking Backend..."
       : "Backend Offline";
 
+  const predictionDot =
+    predictionStatus === "healthy"
+      ? "bg-emerald-400"
+      : predictionStatus === "checking"
+      ? "bg-amber-400 animate-pulse"
+      : "bg-rose-400";
+
   const sidebarContent = (
     <div className="flex h-full flex-col bg-[#091122] border-r border-slate-800/80">
       {/* Brand */}
@@ -49,7 +62,7 @@ export default function Sidebar({
           </div>
           <div>
             <p className="text-sm font-semibold tracking-tight text-white">RecurLens</p>
-            <p className="text-[11px] text-slate-400">Module 2 • Detection Engine</p>
+            <p className="text-[11px] text-slate-400">Modules 2 &amp; 4 • AI Suite</p>
           </div>
         </div>
         <button
@@ -87,7 +100,12 @@ export default function Sidebar({
                   active ? "text-sky-400" : "text-slate-500 group-hover:text-slate-300"
                 }`}
               />
-              <span>{item.label}</span>
+              <span className="flex-1 text-left">{item.label}</span>
+              {item.badge && (
+                <span className="rounded-full border border-indigo-500/35 bg-indigo-500/15 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-indigo-300">
+                  {item.badge}
+                </span>
+              )}
             </button>
           );
         })}
@@ -95,22 +113,49 @@ export default function Sidebar({
 
       {/* Backend connection card */}
       <div className="p-4 border-t border-slate-800/60">
-        <div className="rounded-xl bg-slate-900/80 border border-slate-800/80 p-3.5">
-          <div className="flex items-center gap-2">
-            <span className={`h-2 w-2 rounded-full ${statusColor}`} />
-            <span className="text-xs font-medium text-slate-200">{statusText}</span>
+        <div className="rounded-xl bg-slate-900/80 border border-slate-800/80 p-3.5 space-y-2.5">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className={`h-2 w-2 rounded-full ${statusColor}`} />
+              <span className="text-xs font-medium text-slate-200">{statusText}</span>
+            </div>
+            <p className="mt-1 truncate text-[11px] text-slate-500" title={apiBaseUrl}>
+              M2: {apiBaseUrl}
+            </p>
           </div>
-          <p className="mt-1.5 truncate text-[11px] text-slate-500" title={apiBaseUrl}>
-            {apiBaseUrl}
-          </p>
-          <a
-            href={`${apiBaseUrl}/docs`}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-2.5 inline-flex items-center text-[11px] font-medium text-sky-400 hover:text-sky-300"
-          >
-            Open Swagger Docs →
-          </a>
+          <div className="border-t border-slate-800/70 pt-2">
+            <div className="flex items-center gap-2">
+              <span className={`h-2 w-2 rounded-full ${predictionDot}`} />
+              <span className="text-xs font-medium text-slate-200">
+                {predictionStatus === "healthy"
+                  ? "Prediction Agent Ready"
+                  : predictionStatus === "checking"
+                  ? "Checking Agent..."
+                  : "Prediction Agent Offline"}
+              </span>
+            </div>
+            <p className="mt-1 truncate text-[11px] text-slate-500" title={predictionApiBaseUrl}>
+              M4: {predictionApiBaseUrl}
+            </p>
+          </div>
+          <div className="flex items-center justify-between pt-0.5">
+            <a
+              href={`${apiBaseUrl}/docs`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] font-medium text-sky-400 hover:text-sky-300"
+            >
+              M2 Docs →
+            </a>
+            <a
+              href={`${predictionApiBaseUrl}/docs`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] font-medium text-indigo-400 hover:text-indigo-300"
+            >
+              M4 Docs →
+            </a>
+          </div>
         </div>
       </div>
     </div>

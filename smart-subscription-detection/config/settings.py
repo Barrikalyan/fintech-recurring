@@ -15,6 +15,39 @@ from typing import Dict, Set
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+TWILIO_ENV_VARS = (
+    "TWILIO_ACCOUNT_SID",
+    "TWILIO_AUTH_TOKEN",
+    "TWILIO_PHONE_NUMBER",
+    "TWILIO_WHATSAPP_NUMBER",
+    "TWILIO_WHATSAPP_CONTENT_SID",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USERNAME",
+    "SMTP_PASSWORD",
+    "SMTP_FROM_EMAIL",
+    "SMTP_USE_TLS",
+    "SMS_PROVIDER",
+    "FAST2SMS_API_KEY",
+    "TEXTBELT_API_KEY",
+)
+
+
+def _load_local_environment() -> None:
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+
+    for name in TWILIO_ENV_VARS:
+        if not (os.getenv(name) or "").strip():
+            os.environ.pop(name, None)
+
+    load_dotenv(BASE_DIR / ".env", override=False)
+
+
+_load_local_environment()
+
 
 def _env_float(name: str, default: float) -> float:
     raw = os.getenv(name)
@@ -148,6 +181,90 @@ class Settings:
     data_dir: Path = BASE_DIR / "data"
     store_dir: Path = Path(os.getenv("STORE_DIR", str(BASE_DIR / "data" / "store")))
     cors_origins: tuple[str, ...] = ("*",)
+
+    @property
+    def twilio_account_sid(self) -> str:
+        return (os.getenv("TWILIO_ACCOUNT_SID") or "").strip()
+
+    @property
+    def twilio_auth_token(self) -> str:
+        return (os.getenv("TWILIO_AUTH_TOKEN") or "").strip()
+
+    @property
+    def twilio_phone_number(self) -> str:
+        return (os.getenv("TWILIO_PHONE_NUMBER") or "").strip()
+
+    @property
+    def twilio_whatsapp_number(self) -> str:
+        return (os.getenv("TWILIO_WHATSAPP_NUMBER") or "").strip()
+
+    @property
+    def twilio_whatsapp_content_sid(self) -> str:
+        return (os.getenv("TWILIO_WHATSAPP_CONTENT_SID") or "").strip()
+
+    @property
+    def smtp_host(self) -> str:
+        return (os.getenv("SMTP_HOST") or "smtp.gmail.com").strip()
+
+    @property
+    def smtp_port(self) -> int:
+        raw = os.getenv("SMTP_PORT")
+        try:
+            return int(raw) if raw is not None else 587
+        except ValueError:
+            return 587
+
+    @property
+    def smtp_username(self) -> str:
+        return (os.getenv("SMTP_USERNAME") or "").strip()
+
+    @property
+    def smtp_password(self) -> str:
+        return (os.getenv("SMTP_PASSWORD") or "").strip()
+
+    @property
+    def smtp_from_email(self) -> str:
+        return (os.getenv("SMTP_FROM_EMAIL") or self.smtp_username).strip()
+
+    @property
+    def smtp_use_tls(self) -> bool:
+        return _env_bool("SMTP_USE_TLS", True)
+
+    @property
+    def sms_provider(self) -> str:
+        return (os.getenv("SMS_PROVIDER") or "auto").strip().lower()
+
+    @property
+    def fast2sms_api_key(self) -> str:
+        return (os.getenv("FAST2SMS_API_KEY") or "").strip()
+
+    @property
+    def textbelt_api_key(self) -> str:
+        return (os.getenv("TEXTBELT_API_KEY") or "").strip()
+
+    @property
+    def module4_base_url(self) -> str:
+        return (os.getenv("MODULE4_BASE_URL") or "http://127.0.0.1:8001").strip().rstrip("/")
+
+    @property
+    def module4_user_id(self) -> str:
+        return (os.getenv("MODULE4_USER_ID") or "user_123").strip()
+
+    @property
+    def notification_timezone(self) -> str:
+        return (os.getenv("NOTIFICATION_TIMEZONE") or "Asia/Kolkata").strip()
+
+    @property
+    def notification_check_interval_minutes(self) -> int:
+        raw = os.getenv("NOTIFICATION_CHECK_INTERVAL_MINUTES")
+        try:
+            return max(5, int(raw)) if raw is not None else 60
+        except ValueError:
+            return 60
+
+    @property
+    def enable_reminder_scheduler(self) -> bool:
+        return _env_bool("ENABLE_REMINDER_SCHEDULER", True)
 
 
 settings = Settings()
