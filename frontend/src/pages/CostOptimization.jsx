@@ -331,6 +331,19 @@ export default function CostOptimization() {
             {report.budget_advice ? (
               <p className="mt-1.5 text-xs text-slate-700">{report.budget_advice}</p>
             ) : null}
+            {report.tools_used?.length ? (
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-slate-500">Tools executed:</span>
+                {report.tools_used.map((toolName) => (
+                  <span
+                    key={toolName}
+                    className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200"
+                  >
+                    {toolName}
+                  </span>
+                ))}
+              </div>
+            ) : null}
             <p className="mt-2 text-[11px] text-slate-500">{report.disclaimer}</p>
           </div>
         ) : null}

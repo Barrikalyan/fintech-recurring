@@ -12,7 +12,7 @@ const ROUTE_TITLES = {
   '/upload': 'Upload Bank Statement',
   '/subscriptions': 'Recurring Subscriptions',
   '/upcoming': 'Upcoming Subscriptions',
-  '/optimization': 'Cost Optimization (AI Agent 3)',
+  '/optimization': 'Cost Optimization Agent',
   '/notifications': 'Notification Center',
   '/alerts': 'Payment Alerts & Predictions',
   '/settings': 'Account Settings',

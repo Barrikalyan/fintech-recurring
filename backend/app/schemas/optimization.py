@@ -119,6 +119,7 @@ class OptimizationRecommendationSchema(BaseModel):
 class OptimizationReportResponse(BaseModel):
     analyzed_at: str
     analysis_source: Literal["gemini_langgraph", "deterministic_fallback"]
+    tools_used: list[str] = Field(default_factory=list)
     total_recurring_subscriptions: int
     current_monthly_recurring_spend: Decimal
     current_annual_recurring_spend: Decimal

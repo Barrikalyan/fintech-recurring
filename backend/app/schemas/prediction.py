@@ -84,6 +84,7 @@ class UpcomingPredictionsResponse(BaseModel):
     total_tracked: int
     generated_at: str | None = None
     analysis_source: Literal["gemini_langgraph", "deterministic_fallback"] = "deterministic_fallback"
+    tools_used: list[str] = Field(default_factory=list)
     model_name: str | None = None
     commitments_summary: str = ""
     summary: UpcomingPredictionsSummary
