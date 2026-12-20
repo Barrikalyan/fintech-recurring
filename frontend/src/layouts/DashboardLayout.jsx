@@ -14,6 +14,7 @@ const ROUTE_TITLES = {
   '/upcoming': 'Upcoming Subscriptions',
   '/anomalies': 'Anomaly Detection (Module 3)',
   '/optimization': 'Cost Optimization Agent',
+  '/investigator': 'AI Investigator (Multi-Agent)',
   '/notifications': 'Notification Center',
   '/alerts': 'Payment Alerts & Predictions',
   '/settings': 'Account Settings',

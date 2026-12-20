@@ -5,7 +5,9 @@ from sqlalchemy.orm import Session
 
 from app.api.routes.anomalies import router as anomalies_router
 from app.api.routes.auth import router as auth_router
+from app.api.routes.mandates import router as mandates_router
 from app.api.routes.notifications import router as notifications_router
+from app.api.routes.orchestrator import router as orchestrator_router
 from app.api.routes.optimization import router as optimization_router
 from app.api.routes.predictions import router as predictions_router
 from app.api.routes.subscriptions import router as subscriptions_router
@@ -43,6 +45,8 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     application.include_router(anomalies_router)
     application.include_router(notifications_router)
     application.include_router(optimization_router)
+    application.include_router(mandates_router)
+    application.include_router(orchestrator_router)
 
     @application.get("/health", tags=["health"])
     def health_check(db: Session = Depends(get_db)) -> dict[str, str]:

@@ -7,6 +7,7 @@ import Alerts from './pages/Alerts'
 import AnomalyDetection from './pages/AnomalyDetection'
 import CostOptimization from './pages/CostOptimization'
 import Dashboard from './pages/Dashboard'
+import Investigator from './pages/Investigator'
 import Login from './pages/Login'
 import Notifications from './pages/Notifications'
 import Register from './pages/Register'
@@ -51,6 +52,7 @@ export default function App() {
             <Route path="upcoming" element={<UpcomingPayments />} />
             <Route path="anomalies" element={<AnomalyDetection />} />
             <Route path="optimization" element={<CostOptimization />} />
+            <Route path="investigator" element={<Investigator />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="alerts" element={<Alerts />} />
             <Route path="settings" element={<Settings />} />
